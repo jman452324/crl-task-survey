@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>CRL Task Survey — Site Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap" rel="stylesheet">
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getDatabase,ref,set,onValue,remove}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyBzUFXl0C_iDdcDdOeh6cqgMiuCtggBtLU",authDomain:"crl-survey.firebaseapp.com",databaseURL:"https://crl-survey-default-rtdb.firebaseio.com",projectId:"crl-survey",storageBucket:"crl-survey.firebasestorage.app",messagingSenderId:"362852288397",appId:"1:362852288397:web:026927b37b0b9926a49fc4"});
+const db=getDatabase(app);window._fb={ref,set,onValue,remove,db};window._fbReady=true;window.dispatchEvent(new Event("fb-ready"));
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Outfit',sans-serif;background:linear-gradient(135deg,#f0f9ff 0%,#f8fafc 50%,#eff6ff 100%);color:#0f172a;min-height:100vh;-webkit-font-smoothing:antialiased}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.fade-up{animation:fadeUp .35s ease-out both}
+.container{max-width:540px;margin:0 auto;padding:20px 14px}
+.card{background:#fff;border-radius:18px;padding:26px 22px;box-shadow:0 4px 20px rgba(0,0,0,.05),0 1px 3px rgba(0,0,0,.03);border:1px solid #e2e8f0;margin-bottom:14px}
+.card-sm{padding:18px 16px;border-radius:16px;box-shadow:0 2px 14px rgba(0,0,0,.04)}
+.input-wrap{display:flex;gap:6px;background:#f8fafc;border-radius:12px;padding:3px;border:1px solid rgba(0,0,0,.06)}
+.input-wrap input{flex:1;border:none;outline:none;font-size:14px;padding:9px 11px;font-family:'Outfit',sans-serif;color:#0f172a;background:transparent;border-radius:9px}
+.btn{border:none;border-radius:10px;padding:9px 18px;font-weight:700;font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif;white-space:nowrap;transition:all .25s}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-primary{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff}
+.btn-ghost{background:#fff;color:#64748b;border:1px solid #e2e8f0;font-weight:500}
+.btn-add{background:transparent;color:#2563eb;border:1px solid rgba(37,99,235,.25);font-weight:700;padding:9px 13px}
+.btn-add:disabled{color:#cbd5e1;border-color:#e2e8f0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:7px;padding:3px 9px;font-size:12px;font-weight:500;animation:fadeUp .2s ease-out}
+.chip button{background:none;border:none;cursor:pointer;padding:0;font-size:14px;line-height:1;font-weight:700;opacity:.5}
+.chip button:hover{opacity:1}
+.progress{display:flex;gap:5px;margin-bottom:20px}
+.progress-bar{flex:1;height:4px;border-radius:2px;background:#e2e8f0;transition:background .4s}
+.bar-row{display:flex;align-items:center;gap:7px;padding:3px 0}
+.bar-label{flex:0 0 120px;text-align:right;font-size:11px;font-weight:600;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;position:relative;height:22px;background:#f1f5f9;border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;transition:width .5s cubic-bezier(.22,1,.36,1);display:flex;align-items:center;justify-content:flex-end;padding-right:5px}
+.bar-fill span,.bar-track .bco{font-weight:700;font-size:10px;font-family:'JetBrains Mono',monospace}
+.bar-track .bco{position:absolute;top:50%;transform:translateY(-50%);color:#475569}
+.bar-pct{flex:0 0 34px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:9px;color:#94a3b8;font-weight:500}
+.export-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:100;background:#fff;border-radius:12px;padding:5px;min-width:240px;box-shadow:0 8px 28px rgba(0,0,0,.12);border:1px solid #e2e8f0;animation:fadeUp .15s ease-out}
+.export-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 11px;border:none;border-radius:9px;background:transparent;cursor:pointer;text-align:left;transition:background .15s;font-family:'Outfit',sans-serif}
+.export-btn:hover{background:#f1f5f9}
+.export-btn .ti{font-size:12px;font-weight:600;color:#1e293b}
+.export-btn .de{font-size:9px;color:#94a3b8;margin-top:1px}
+details summary{cursor:pointer;font-size:10px;color:#94a3b8;font-weight:500;user-select:none;padding:3px 0}
+.raw-list{margin-top:5px;max-height:150px;overflow-y:auto;font-size:10px;line-height:1.6}
+.raw-list>div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,.03);padding:2px 0}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 2s ease-in-out infinite;display:inline-block;vertical-align:middle}
+.screen{display:none}.screen.active{display:block}
+@media(max-width:480px){.bar-label{flex:0 0 80px;font-size:10px}.card{padding:18px 14px}.container{padding:14px 10px}}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div id="screen-loading" class="screen active" style="display:flex;align-items:center;justify-content:center;height:80vh;text-align:center">
+    <div><div style="width:28px;height:28px;border:3px solid #e2e8f0;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px"></div><span style="color:#94a3b8;font-size:13px">Loading survey…</span></div>
+  </div>
+  <div id="screen-name" class="screen" style="min-height:70vh;align-items:center;justify-content:center">
+    <div class="card fade-up" style="max-width:380px;margin:auto;text-align:center">
+      <div style="width:50px;height:50px;border-radius:14px;margin:0 auto 14px;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:24px">📋</div>
+      <h2 style="font-family:'Newsreader',serif;font-size:22px;font-weight:700;margin-bottom:3px">CRL Task Survey</h2>
+      <p style="color:#64748b;font-size:12px;line-height:1.5;margin-bottom:5px">Help the Site Solutions team understand your workload and how we can better support you.</p>
+      <p style="color:#94a3b8;font-size:11px;margin-bottom:20px">3 questions · multiple answers each · ~2 min</p>
+      <input id="name-input" type="text" placeholder="Your name" style="width:100%;padding:10px 14px;font-size:14px;border:2px solid #e2e8f0;border-radius:10px;outline:none;font-family:'Outfit',sans-serif;transition:border-color .2s" onfocus="this.style.borderColor='#2563eb'" onblur="this.style.borderColor='#e2e8f0'"/>
+      <div style="display:flex;gap:7px;margin-top:10px">
+        <button class="btn btn-ghost" style="flex:1;padding:9px 0;font-size:13px" onclick="setName('Anonymous')">Skip</button>
+        <button id="name-submit" class="btn btn-primary" style="flex:2;padding:9px 0;font-size:13px" onclick="setName()" disabled>Start Survey</button>
+      </div>
+    </div>
+  </div>
+  <div id="screen-question" class="screen">
+    <div class="progress" id="progress-bar"></div>
+    <div class="card fade-up" id="q-card">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+        <div id="q-badge" style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;font-family:'JetBrains Mono',monospace"></div>
+        <span id="q-label" style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em"></span>
+        <span id="q-step" style="margin-left:auto;font-size:10px;color:#94a3b8"></span>
+      </div>
+      <h2 id="q-text" style="font-family:'Newsreader',serif;font-size:19px;font-weight:700;line-height:1.35;margin-bottom:16px"></h2>
+      <div id="q-chips" class="chips" style="display:none"></div>
+      <div class="input-wrap" id="q-input-wrap"><input id="q-input" type="text"/><button class="btn btn-add" id="q-add-btn" onclick="addP()" disabled>+ Add</button></div>
+      <p id="q-hint" style="font-size:10px;color:#94a3b8;margin:6px 0 0 3px"></p>
+      <div style="display:flex;gap:7px;margin-top:16px">
+        <button class="btn btn-ghost" style="flex:1;padding:9px 0;font-size:13px" onclick="skipQ()">Skip</button>
+        <button class="btn btn-primary" id="q-submit-btn" style="flex:2;padding:9px 0;font-size:13px" onclick="submitQ()">Next →</button>
+      </div>
+    </div>
+    <div id="q-results-link" style="text-align:center;margin-top:16px;display:none">
+      <button onclick="showResults()" style="background:none;border:none;color:#64748b;font-size:11px;cursor:pointer;font-family:'Outfit',sans-serif" id="q-rl-btn"></button>
+    </div>
+  </div>
+  <div id="screen-results" class="screen">
+    <div class="fade-up" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding:0 3px">
+      <div>
+        <h1 style="font-family:'Newsreader',serif;font-size:20px;font-weight:700">Survey Results</h1>
+        <p style="font-size:11px;color:#64748b;margin-top:3px"><span class="live-dot"></span>&nbsp;CRL Task Survey · Live</p>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <div style="position:relative" id="exp-w">
+          <button class="btn btn-ghost" style="padding:5px 10px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px" onclick="toggleExp()">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m0 0l-3-3m3 3l3-3"/><path d="M2 12v1.5A1.5 1.5 0 003.5 15h9a1.5 1.5 0 001.5-1.5V12"/></svg>Export</button>
+          <div class="export-menu" id="exp-m" style="display:none"></div>
+        </div>
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:11px" onclick="startSurvey()">+ Add</button>
+      </div>
+    </div>
+    <div id="results-cards"></div>
+    <div style="text-align:center;margin-top:6px;padding-bottom:24px">
+      <button onclick="resetAll()" style="background:none;border:none;color:#cbd5e1;font-size:10px;cursor:pointer;font-family:'Outfit',sans-serif">Reset all survey data</button>
+    </div>
+  </div>
+</div>
+<script>
+const QS=[
+  {id:"q1",n:1,label:"Top time-consuming tasks",q:"What are your 3 most time-consuming tasks, and approximately how many hours per week does each take?",ph:'e.g. IWRS data entry — 4 hrs/week',hint:'Include the task and time estimate (e.g. "Document tracking — 3 hrs/wk"). Add up to 3.',color:"#2563eb",grad:"linear-gradient(135deg,#2563eb,#3b82f6)"},
+  {id:"q2",n:2,label:"Time saved by Site Solutions",q:"How many hours per week do you estimate Site Solutions has saved you so far?",ph:"e.g. About 3 hours per week",hint:'Include your best estimate, even if approximate.',color:"#0d9488",grad:"linear-gradient(135deg,#0d9488,#14b8a6)"},
+  {id:"q3",n:3,label:"Tasks to hand off",q:"What recurring, non-core, or tedious tasks would you hand off to Site Solutions if you could?",ph:"e.g. chasing signatures, compiling metrics…",hint:'Add as many as you\'d like. Press Enter after each one.',color:"#7c3aed",grad:"linear-gradient(135deg,#7c3aed,#8b5cf6)"},
+];
+const BC=["#2563eb","#0d9488","#e11d48","#d97706","#7c3aed","#059669","#dc2626","#2dd4bf","#f59e0b","#6366f1","#ec4899","#14b8a6"];
+let voter="",step=0,pending=[],data={},expOpen=false;
+QS.forEach(q=>{data[q.id]={groups:{},total:0}});
+
+function fbSave(d){if(!window._fbReady)return;window._fb.set(window._fb.ref(window._fb.db,"crl-survey-v2"),d)}
+function fbListen(cb){if(!window._fbReady)return;window._fb.onValue(window._fb.ref(window._fb.db,"crl-survey-v2"),s=>{if(s.val())cb(s.val())})}
+function fbReset(){if(!window._fbReady)return;window._fb.remove(window._fb.ref(window._fb.db,"crl-survey-v2"))}
+
+function norm(t){return t.toLowerCase().trim().replace(/[.!?,;:'"]+$/g,"").replace(/\s+/g," ").replace(/^(the|a|an|i think|i'd say|probably|maybe|definitely|my answer is|i choose|i pick|i guess|i say|i like|i prefer)\s+/i,"")}
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},()=>Array(n+1).fill(0));for(let i=0;i<=m;i++)d[i][0]=i;for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]:1+Math.min(d[i-1][j],d[i][j-1],d[i-1][j-1]);return d[m][n]}
+function findMatch(n,g){for(const k of Object.keys(g)){if(k===n)return k;if(k.includes(n)||n.includes(k))return k;const d=Math.floor(Math.max(k.length,n.length)*.2);if(n.length>4&&k.length>4&&lev(k,n)<=d)return k}return null}
+function totR(){return QS.reduce((s,q)=>(data[q.id]?.total||0)+s,0)}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+
+function show(id){document.querySelectorAll(".screen").forEach(s=>{s.classList.remove("active");s.style.display="none"});const el=document.getElementById("screen-"+id);el.classList.add("active");el.style.display=id==="name"?"flex":"block"}
+
+const nI=document.getElementById("name-input"),nS=document.getElementById("name-submit");
+nI.addEventListener("input",()=>{nS.disabled=!nI.value.trim()});
+nI.addEventListener("keydown",e=>{if(e.key==="Enter"&&nI.value.trim())setName()});
+function setName(o){voter=o||nI.value.trim()||"Anonymous";startSurvey()}
+
+function startSurvey(){step=0;pending=[];renderQ();show("question")}
+function renderQ(){
+  const q=QS[step];let p="";
+  QS.forEach((_,i)=>{p+=`<div class="progress-bar" style="background:${i<=step?QS[i].color:'#e2e8f0'};opacity:${i<step?.5:1}"></div>`});
+  document.getElementById("progress-bar").innerHTML=p;
+  document.getElementById("q-badge").style.background=q.grad;
+  document.getElementById("q-badge").textContent=q.n;
+  document.getElementById("q-label").style.color=q.color;
+  document.getElementById("q-label").textContent=q.label;
+  document.getElementById("q-step").textContent=`${step+1} of 3`;
+  document.getElementById("q-text").textContent=q.q;
+  document.getElementById("q-input").placeholder=q.ph;
+  document.getElementById("q-input").value="";
+  document.getElementById("q-input-wrap").style.borderColor=q.color+"22";
+  document.getElementById("q-hint").textContent=q.hint;
+  pending=[];renderChips();updBtn();
+  const tr=totR();
+  if(tr>0){document.getElementById("q-results-link").style.display="block";document.getElementById("q-rl-btn").textContent=`View all results (${tr} responses so far) →`}
+  else document.getElementById("q-results-link").style.display="none";
+  setTimeout(()=>document.getElementById("q-input").focus(),50);
+}
+function renderChips(){const q=QS[step],el=document.getElementById("q-chips");if(!pending.length){el.style.display="none";el.innerHTML="";return}el.style.display="flex";el.innerHTML=pending.map((a,i)=>`<span class="chip" style="background:${q.color}10;color:${q.color};border:1px solid ${q.color}30">${esc(a)}<button onclick="remP(${i})" style="color:${q.color}88">×</button></span>`).join("")}
+function updBtn(){const b=document.getElementById("q-submit-btn"),q=QS[step],n=pending.length;b.style.background=n>0?q.grad:"#e2e8f0";b.style.color=n>0?"#fff":"#94a3b8";b.textContent=n>0?`Submit ${n} answer${n>1?"s":""} → ${step<2?"Next":"Finish"}`:step<2?"Next →":"Finish"}
+const qI=document.getElementById("q-input"),aB=document.getElementById("q-add-btn");
+qI.addEventListener("input",()=>{aB.disabled=!qI.value.trim()});
+qI.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addP()}});
+function addP(){const v=qI.value.trim();if(!v)return;pending.push(v);qI.value="";aB.disabled=true;renderChips();updBtn();qI.focus()}
+function remP(i){pending.splice(i,1);renderChips();updBtn()}
+
+function submitQ(){
+  if(pending.length>0){const q=QS[step],qd=data[q.id]||{groups:{},total:0};pending.forEach(a=>{const n=norm(a);if(!n)return;const m=findMatch(n,qd.groups),e={text:a,voter,time:new Date().toISOString()};if(m){qd.groups[m].count++;qd.groups[m].raw.push(e)}else{qd.groups[n]={label:a,count:1,raw:[e]}}qd.total++});data[q.id]=qd;fbSave(data)}
+  adv()
+}
+function skipQ(){pending=[];adv()}
+function adv(){if(step<2){step++;renderQ()}else showResults()}
+
+function showResults(){show("results");renderResults()}
+function renderResults(){
+  const c=document.getElementById("results-cards");let h="";
+  QS.forEach((q,qi)=>{
+    const qd=data[q.id]||{groups:{},total:0},sorted=Object.entries(qd.groups).sort((a,b)=>b[1].count-a[1].count),mx=sorted.length?sorted[0][1].count:0;
+    h+=`<div class="card card-sm fade-up" style="animation-delay:${qi*.07}s">`;
+    h+=`<div style="display:flex;align-items:center;gap:7px;margin-bottom:10px"><div style="width:24px;height:24px;border-radius:7px;background:${q.grad};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px;font-family:'JetBrains Mono',monospace">${q.n}</div><span style="font-size:12px;font-weight:600;flex:1">${esc(q.q)}</span><span style="background:${q.color}12;color:${q.color};font-size:9px;font-weight:700;padding:2px 7px;border-radius:7px;font-family:'JetBrains Mono',monospace">${qd.total} vote${qd.total!==1?"s":""}</span></div>`;
+    if(qd.total>0){
+      sorted.forEach(([k,{label,count}],i)=>{const pct=(count/qd.total*100).toFixed(0),bp=count/mx*100,cl=i===0?q.color:BC[(i+3)%BC.length];h+=`<div class="bar-row"><div class="bar-label" title="${esc(label)}">${esc(label)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(bp,3)}%;background:${cl}">${bp>30?`<span style="color:#fff">${count}</span>`:""}</div>${bp<=30?`<span class="bco" style="left:calc(${Math.max(bp,3)}% + 4px)">${count}</span>`:""}</div><div class="bar-pct">${pct}%</div></div>`});
+      const ar=Object.values(qd.groups).flatMap(g=>g.raw).sort((a,b)=>new Date(b.time||0)-new Date(a.time||0));
+      h+=`<details style="margin-top:8px"><summary>Individual responses (${ar.length})</summary><div class="raw-list">`;
+      ar.forEach(r=>{const t=r.time?new Date(r.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";h+=`<div><span><strong style="color:${q.color};font-weight:600">${esc(r.voter||"—")}</strong> ${esc(r.text||"")}</span>${t?`<span style="color:#cbd5e1;font-family:'JetBrains Mono',monospace;font-size:8px;white-space:nowrap;margin-left:5px">${t}</span>`:""}</div>`});
+      h+=`</div></details>`;
+    }else h+=`<div style="color:#cbd5e1;font-size:12px;text-align:center;padding:10px 0">No responses yet</div>`;
+    h+=`</div>`;
+  });
+  c.innerHTML=h;
+}
+
+function toggleExp(){expOpen=!expOpen;const m=document.getElementById("exp-m");if(expOpen){m.style.display="block";m.innerHTML=[{i:"📋",t:"Copy to clipboard",d:"Paste into Teams",a:"copyClip()"},{i:"📊",t:"Summary CSV",d:"Grouped counts",a:"dlSum()"},{i:"📝",t:"Detail CSV",d:"Every response",a:"dlDet()"},{i:"🗂️",t:"Full JSON",d:"Raw data",a:"dlJson()"}].map(a=>`<button class="export-btn" onclick="${a.a}"><span style="font-size:16px;width:24px;text-align:center">${a.i}</span><div><div class="ti">${a.t}</div><div class="de">${a.d}</div></div></button>`).join("")}else m.style.display="none"}
+document.addEventListener("mousedown",e=>{if(expOpen&&!document.getElementById("exp-w").contains(e.target)){expOpen=false;document.getElementById("exp-m").style.display="none"}});
+function ce(s){return`"${String(s).replace(/"/g,'""')}"`}
+function dl(c,n,m){const b=new Blob([c],{type:m}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(u)}
+function dlSum(){const r=[["Question","Group","Count","Percentage"]];QS.forEach(q=>{const d2=data[q.id]||{groups:{},total:0};Object.entries(d2.groups).sort((a,b)=>b[1].count-a[1].count).forEach(([,{label,count}])=>{r.push([ce(q.q),ce(label),count,(count/(d2.total||1)*100).toFixed(1)+"%"])});r.push([])});dl(r.map(r2=>r2.join(",")).join("\n"),"crl-survey-summary.csv","text/csv");toggleExp()}
+function dlDet(){const r=[["Question","Voter","Response","Grouped As","Timestamp"]];QS.forEach(q=>{const d2=data[q.id]||{groups:{},total:0};Object.entries(d2.groups).forEach(([,{label,raw}])=>{raw.forEach(x=>{r.push([ce(q.q),ce(x.voter||"Anon"),ce(x.text||x),ce(label),x.time||""])})})});dl(r.map(r2=>r2.join(",")).join("\n"),"crl-survey-detail.csv","text/csv");toggleExp()}
+function dlJson(){dl(JSON.stringify({questions:QS.map(q=>q.q),data,exportedAt:new Date().toISOString()},null,2),"crl-survey.json","application/json");toggleExp()}
+async function copyClip(){let t="📊 CRL Task Survey — Site Solutions\n";QS.forEach(q=>{const d2=data[q.id]||{groups:{},total:0};t+=`\n━━ Q${q.n}: ${q.q}\n`;if(!d2.total){t+="   (no responses yet)\n";return}Object.entries(d2.groups).sort((a,b)=>b[1].count-a[1].count).forEach(([,{label,count}])=>{t+=`   ${label}  ${"█".repeat(Math.max(1,Math.round(count/d2.total*14)))}  ${count} (${(count/d2.total*100).toFixed(0)}%)\n`});t+=`   Total: ${d2.total}\n`});try{await navigator.clipboard.writeText(t)}catch{alert("Copy failed")}toggleExp()}
+function resetAll(){if(!confirm("Clear ALL responses? Cannot be undone."))return;QS.forEach(q=>{data[q.id]={groups:{},total:0}});fbReset();renderResults()}
+
+function init(){
+  if(window._fbReady){
+    fbListen(d=>{if(d){data=d;QS.forEach(q=>{if(!data[q.id])data[q.id]={groups:{},total:0}});if(document.getElementById("screen-results").classList.contains("active"))renderResults()}});
+    show("name");
+  }else{window.addEventListener("fb-ready",()=>init(),{once:true});setTimeout(()=>{if(!window._fbReady)show("name")},3000)}
+}
+init();
+</script>
+</body>
+</html>
